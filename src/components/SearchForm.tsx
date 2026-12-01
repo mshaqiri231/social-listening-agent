@@ -25,10 +25,6 @@ const PRESETS: { label: string; keywords: string[] }[] = [
     label: "Starting a business",
     keywords: ["started my own business", "small business owner"],
   },
-  {
-    label: "Getting married",
-    keywords: ["just got married", "newlyweds", "wedding day"],
-  },
 ];
 
 interface Props {
