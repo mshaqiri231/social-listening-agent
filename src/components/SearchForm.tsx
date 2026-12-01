@@ -13,9 +13,22 @@ export interface SourceOption {
 // One-click starting points for the four life events in the brief.
 const PRESETS: { label: string; keywords: string[] }[] = [
   { label: "New baby", keywords: ["newborn", "new baby", "just had a baby"] },
-  { label: "Buying a house", keywords: ["first home", "new homeowner", "closed on our house"] },
-  { label: "Losing a parent", keywords: ["lost my dad", "lost my mom", "grief"] },
-  { label: "Starting a business", keywords: ["started my own business", "small business owner"] },
+  {
+    label: "Buying a house",
+    keywords: ["first home", "new homeowner", "closed on our house"],
+  },
+  {
+    label: "Losing a parent",
+    keywords: ["lost my dad", "lost my mom", "grief"],
+  },
+  {
+    label: "Starting a business",
+    keywords: ["started my own business", "small business owner"],
+  },
+  {
+    label: "Getting married",
+    keywords: ["just got married", "newlyweds", "wedding day"],
+  },
 ];
 
 interface Props {
@@ -28,17 +41,24 @@ export function SearchForm({ sources, busy, onSearch }: Props) {
   const [keywords, setKeywords] = useState<string[]>([]);
   const [input, setInput] = useState("");
   // Every configured source is ticked by default, so a search never silently skips one.
-  const [selected, setSelected] = useState<SourceId[]>(() => sources.filter((s) => s.available).map((s) => s.id));
+  const [selected, setSelected] = useState<SourceId[]>(() =>
+    sources.filter((s) => s.available).map((s) => s.id),
+  );
 
   function addKeyword(raw: string) {
     // Allow pasting "a, b, c"
-    const parts = raw.split(",").map((k) => k.trim()).filter(Boolean);
+    const parts = raw
+      .split(",")
+      .map((k) => k.trim())
+      .filter(Boolean);
     setKeywords((prev) => [...new Set([...prev, ...parts])].slice(0, 10));
     setInput("");
   }
 
   function toggleSource(id: SourceId) {
-    setSelected((prev) => (prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id]));
+    setSelected((prev) =>
+      prev.includes(id) ? prev.filter((s) => s !== id) : [...prev, id],
+    );
   }
 
   // Include whatever is still typed in the box, so "type + click Search" works.
@@ -56,10 +76,15 @@ export function SearchForm({ sources, busy, onSearch }: Props) {
         onSearch([...new Set(pending)], selected);
       }}
     >
-      <label className="text-xs font-semibold uppercase tracking-wider text-red-600">Keywords or hashtags</label>
+      <label className="text-xs font-semibold uppercase tracking-wider text-red-600">
+        Keywords or hashtags
+      </label>
       <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-neutral-300 px-2 py-2 focus-within:border-neutral-900">
         {keywords.map((k) => (
-          <span key={k} className="flex items-center gap-1 rounded-full bg-neutral-900 px-3 py-1 text-sm text-white">
+          <span
+            key={k}
+            className="flex items-center gap-1 rounded-full bg-neutral-900 px-3 py-1 text-sm text-white"
+          >
             {k}
             <button
               type="button"
@@ -82,7 +107,11 @@ export function SearchForm({ sources, busy, onSearch }: Props) {
               setKeywords(keywords.slice(0, -1));
             }
           }}
-          placeholder={keywords.length ? "Add another…" : "e.g. new baby, #firsthome — press Enter to add"}
+          placeholder={
+            keywords.length
+              ? "Add another…"
+              : "e.g. new baby, #firsthome — press Enter to add"
+          }
           className="min-w-48 flex-1 px-1 py-1 text-sm outline-none"
         />
       </div>
@@ -103,7 +132,9 @@ export function SearchForm({ sources, busy, onSearch }: Props) {
 
       <div className="mt-5 flex flex-wrap items-end justify-between gap-4">
         <fieldset className="flex flex-wrap gap-4">
-          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-red-600">Sources</legend>
+          <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-red-600">
+            Sources
+          </legend>
           {sources.map((s) => (
             <label
               key={s.id}
@@ -118,7 +149,9 @@ export function SearchForm({ sources, busy, onSearch }: Props) {
                 className="accent-red-600"
               />
               {s.label}
-              {!s.available && <span className="text-xs">(not configured)</span>}
+              {!s.available && (
+                <span className="text-xs">(not configured)</span>
+              )}
             </label>
           ))}
         </fieldset>
