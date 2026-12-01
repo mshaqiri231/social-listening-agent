@@ -37,6 +37,10 @@ export function Dashboard({ initialLeads, sources }: Props) {
   const [analyzing, setAnalyzing] = useState<Set<string>>(new Set());
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // The queue keeps every lead ever found. After a search we show only that search's
+  // results by default (what people expect), with a link to switch back to everything.
+  const [lastSearch, setLastSearch] = useState<{ keywords: string[]; ids: Set<string> } | null>(null);
+  const [onlyLastSearch, setOnlyLastSearch] = useState(true);
 
   async function loadLeads(): Promise<Lead[]> {
     const list: Lead[] = await fetch("/api/leads").then((r) => r.json());
@@ -93,6 +97,8 @@ export function Dashboard({ initialLeads, sources }: Props) {
       const body = await res.json();
       if (!res.ok) throw new Error(body.error ?? "Search failed");
       setSummary({ perSource: body.perSource, total: body.leadIds.length });
+      setLastSearch({ keywords, ids: new Set(body.leadIds) });
+      setOnlyLastSearch(true);
       const all = await loadLeads();
       setTab("drafted");
       // Only analyse posts we haven't analysed before.
@@ -119,17 +125,22 @@ export function Dashboard({ initialLeads, sources }: Props) {
   // A lead is "irrelevant" once the AI has looked at it and found no personal life event.
   const isIrrelevant = (l: Lead) => !!l.analysis && (!l.analysis.isPersonal || l.analysis.relevance < 40);
 
-  const counts = useMemo(() => {
-    const c: Record<string, number> = { all: leads.length };
-    for (const l of leads) c[l.status] = (c[l.status] ?? 0) + 1;
-    return c;
-  }, [leads]);
+  const scoped = useMemo(
+    () => (onlyLastSearch && lastSearch ? leads.filter((l) => lastSearch.ids.has(l.id)) : leads),
+    [leads, lastSearch, onlyLastSearch],
+  );
 
-  const visible = leads
+  const counts = useMemo(() => {
+    const c: Record<string, number> = { all: scoped.length };
+    for (const l of scoped) c[l.status] = (c[l.status] ?? 0) + 1;
+    return c;
+  }, [scoped]);
+
+  const visible = scoped
     .filter((l) => tab === "all" || l.status === tab)
     .filter((l) => !hideIrrelevant || !isIrrelevant(l) || l.status === "sent" || l.status === "approved")
     .sort((a, b) => (b.analysis?.relevance ?? -1) - (a.analysis?.relevance ?? -1));
-  const hiddenCount = leads.filter((l) => (tab === "all" || l.status === tab)).length - visible.length;
+  const hiddenCount = scoped.filter((l) => (tab === "all" || l.status === tab)).length - visible.length;
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
@@ -177,6 +188,28 @@ export function Dashboard({ initialLeads, sources }: Props) {
           </p>
         )}
       </div>
+
+      {/* Which leads the queue shows: the latest search, or everything ever found */}
+      {lastSearch && (
+        <p className="mt-6 text-sm text-neutral-600">
+          {onlyLastSearch ? (
+            <>
+              Showing results for <span className="font-medium text-neutral-900">{lastSearch.keywords.join(", ")}</span>
+              {" · "}
+              <button className="text-red-600 hover:underline" onClick={() => setOnlyLastSearch(false)}>
+                Show all searches
+              </button>
+            </>
+          ) : (
+            <>
+              Showing results from all searches{" · "}
+              <button className="text-red-600 hover:underline" onClick={() => setOnlyLastSearch(true)}>
+                Only “{lastSearch.keywords.join(", ")}”
+              </button>
+            </>
+          )}
+        </p>
+      )}
 
       {/* Review queue */}
       <nav className="mt-6 flex flex-wrap items-center gap-1 border-b border-neutral-200">
