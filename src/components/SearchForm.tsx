@@ -27,7 +27,8 @@ interface Props {
 export function SearchForm({ sources, busy, onSearch }: Props) {
   const [keywords, setKeywords] = useState<string[]>([]);
   const [input, setInput] = useState("");
-  const [selected, setSelected] = useState<SourceId[]>(["mastodon"]);
+  // Every configured source is ticked by default, so a search never silently skips one.
+  const [selected, setSelected] = useState<SourceId[]>(() => sources.filter((s) => s.available).map((s) => s.id));
 
   function addKeyword(raw: string) {
     // Allow pasting "a, b, c"

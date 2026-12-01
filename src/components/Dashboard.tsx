@@ -213,9 +213,26 @@ export function Dashboard({ initialLeads, sources }: Props) {
           />
         ))}
         {visible.length === 0 && (
-          <p className="py-12 text-center text-sm text-neutral-500">
-            {leads.length === 0 ? "Search for a topic to get started." : "Nothing here."}
-          </p>
+          <div className="py-12 text-center text-sm text-neutral-500">
+            {leads.length === 0 ? (
+              "Search for a topic to get started."
+            ) : tab === "drafted" && !progress ? (
+              // The most common confusing case: posts were found, but the AI judged none of them
+              // to be a real person at a life moment, so there is nothing to review.
+              <>
+                <p className="font-medium text-neutral-700">No messages to review.</p>
+                <p className="mt-1">
+                  The AI read {counts.new ?? 0} post{counts.new === 1 ? "" : "s"} without a draft: mostly ads,
+                  news or bots, not people living a life event right now.
+                </p>
+                <button className="mt-2 text-red-600 hover:underline" onClick={() => { setTab("new"); setHideIrrelevant(false); }}>
+                  See those posts and why they were rejected
+                </button>
+              </>
+            ) : (
+              "Nothing here."
+            )}
+          </div>
         )}
         {hiddenCount > 0 && (
           <p className="text-center text-xs text-neutral-400">
