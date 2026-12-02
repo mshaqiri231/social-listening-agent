@@ -4,6 +4,7 @@
 // Bluesky's search endpoint requires a logged-in session, so we sign in with an
 // APP PASSWORD (created in Bluesky settings, revocable, can't change the account password).
 import type { RawPost } from "../types";
+import { phraseQuery } from "./query";
 
 const PDS = "https://bsky.social/xrpc";
 
@@ -50,8 +51,9 @@ export async function searchBluesky(keywords: string[], limit: number): Promise<
   const results: RawPost[] = [];
 
   for (const keyword of keywords) {
-    // Bluesky search understands both plain words and #hashtags as-is.
-    const url = `${PDS}/app.bsky.feed.searchPosts?q=${encodeURIComponent(keyword)}&sort=latest&limit=${Math.min(limit, 100)}`;
+    // Hashtags are searched as tags; everything else as an exact phrase.
+    const q = keyword.startsWith("#") ? keyword : phraseQuery(keyword);
+    const url = `${PDS}/app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&sort=latest&limit=${Math.min(limit, 100)}`;
     const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     if (!res.ok) throw new Error(`Bluesky search returned ${res.status}`);
     const data = (await res.json()) as { posts: BskyPost[] };

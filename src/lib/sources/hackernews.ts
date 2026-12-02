@@ -2,6 +2,7 @@
 // No login needed. Docs: https://hn.algolia.com/api
 // Useful mainly for "starting a business" / founder topics.
 import type { RawPost } from "../types";
+import { phraseQuery } from "./query";
 
 interface HnHit {
   objectID: string;
@@ -30,10 +31,7 @@ export async function searchHackerNews(keywords: string[], limit: number): Promi
   const results: RawPost[] = [];
 
   for (const keyword of keywords) {
-    // Quotes = exact phrase. Without them, "started my own business" matches any post
-    // that contains those four words anywhere, which is mostly unrelated.
-    const words = keyword.replace(/^#/, "").replace(/"/g, "").trim();
-    const query = words.includes(" ") ? `"${words}"` : words;
+    const query = phraseQuery(keyword);
     // Newest first; stories and comments, which is where people talk about themselves.
     const url =
       `https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(query)}` +
