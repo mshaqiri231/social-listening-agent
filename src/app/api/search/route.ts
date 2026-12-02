@@ -16,7 +16,9 @@ export async function POST(request: Request) {
   if (!parsed.success) {
     return Response.json({ error: "Enter 1-10 keywords and pick at least one source." }, { status: 400 });
   }
-  const { keywords, sources, limit = 20 } = parsed.data;
+  // Posts per source per keyword. Every post costs one AI call (~2 cents), so this is the
+  // main cost control: 3 sources x 3 keywords x 8 = at most 72 posts per search.
+  const { keywords, sources, limit = 8 } = parsed.data;
 
   const searchId = await createSearch(keywords, sources);
   const results = await searchAll(sources, keywords, limit);

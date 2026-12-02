@@ -47,7 +47,7 @@ export interface SourceResult {
  * Runs the selected sources in parallel. One failing source doesn't fail the whole
  * search; its error is returned so the UI can show it.
  */
-export async function searchAll(sourceIds: SourceId[], keywords: string[], limit = 20): Promise<SourceResult[]> {
+export async function searchAll(sourceIds: SourceId[], keywords: string[], limit = 8): Promise<SourceResult[]> {
   const selected = SOURCES.filter((s) => sourceIds.includes(s.id));
   return Promise.all(
     selected.map(async (s): Promise<SourceResult> => {
